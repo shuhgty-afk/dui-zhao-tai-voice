@@ -35,7 +35,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);borde
 <body>
 <header><h1>对照台 · 真人声听报（前10篇检验版）</h1><p id="sub">加载中…</p></header>
 <main id="list"></main>
-<article id="reader"><button id="back">← 返回列表</button><h2 id="rtitle"></h2><p class="meta" id="rmeta"></p><div id="segs"></div></article>
+<article id="reader"><button id="back">← 返回列表</button><h2 id="rtitle"></h2><p class="meta" id="rmeta"></p><div id="segs"></div><button id="doneBottom" style="display:block;width:100%;padding:16px;margin:24px 0;font-size:17px;background:var(--accent);color:#fff;border-color:var(--accent)">已看完</button></article>
 <button id="homeBtn" title="返回主页" aria-label="返回主页">⌂</button>
 <div id="bar">
   <div id="now">未播放</div>
@@ -161,6 +161,9 @@ $('next').onclick=()=>step(1,playing||!audio.paused);
 $('prev').onclick=()=>step(-1,playing||!audio.paused);
 $('nextA').onclick=()=>{const act=activeIdx();const p=act.indexOf(ai);if(p>=0&&p+1<act.length)openArticle(act[p+1],0,true)};
 $('prevA').onclick=()=>{const act=activeIdx();const p=act.indexOf(ai);if(p>0)openArticle(act[p-1],0,true)};
+$('doneBottom').onclick=()=>{const a=M.articles[ai];const set=archivedSet();set.add(a.event_id||a.title);saveArchived(set);
+  audio.pause();playing=false;$('play').textContent='▶';
+  $('reader').style.display='none';$('list').style.display='block';window.scrollTo(0,0);renderList();};
 $('homeBtn').onclick=()=>{$('reader').style.display='none';$('list').style.display='block';window.scrollTo(0,0);renderList()};
 $('back').onclick=()=>{$('reader').style.display='none';$('list').style.display='block';renderList()};
 $('rate').onchange=()=>{audio.playbackRate=parseFloat($('rate').value);store.set()};
