@@ -146,7 +146,11 @@ function openArticle(i,s,autoplay){
 function step(d,autoplay){
   const a=M.articles[ai];
   if(si+d>=0 && si+d<a.segments.length){ si+=d; load(autoplay); }
-  else if(d>0){ const act=activeIdx();const p=act.indexOf(ai); if(p>=0&&p+1<act.length)openArticle(act[p+1],0,autoplay); else{playing=false;$('play').textContent='▶';store.set();} }
+  else if(d>0){ const act=activeIdx();const p=act.indexOf(ai);
+    const set=archivedSet();set.add(a.event_id||a.title);saveArchived(set);
+    const next=(p>=0&&p+1<act.length)?act[p+1]:null;
+    if(next!==null)openArticle(next,0,autoplay);
+    else{playing=false;$('play').textContent='▶';$('reader').style.display='none';$('list').style.display='block';renderList();} }
   else if(d<0){ const act=activeIdx();const p=act.indexOf(ai); if(p>0){const prev=act[p-1];openArticle(prev,M.articles[prev].segments.length-1,autoplay);} }
   else { playing=false; $('play').textContent='▶'; store.set(); }
 }
