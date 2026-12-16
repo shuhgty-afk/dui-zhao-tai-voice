@@ -57,7 +57,7 @@ async function init(){
   M.articles.forEach((a,i)=>{
     const d=document.createElement('div');d.className='article';d.id='art'+i;
     d.innerHTML=`<h2>${i+1}. ${a.title}</h2><div class="meta">${a.source} · ${fmt(a.chars)} 字 · ${a.segments.length} 段</div>`;
-    d.onclick=()=>openArticle(i,0,true);
+    d.onclick=()=>openArticle(i,0,false);
     list.appendChild(d);
   });
   const saved=store.get();
@@ -97,7 +97,7 @@ function openArticle(i,s,autoplay){
   ai=i; si=s||0;
   const a=M.articles[ai];
   $('list').style.display='none'; $('reader').style.display='block'; $('back').style.display='inline-block';
-  $('rtitle').textContent=a.title; $('rmeta').textContent=`${a.source} · ${fmt(a.chars)} 字 · ${a.segments.length} 段 · 点任意段落从那里听`;
+  $('rtitle').textContent=a.title; $('rmeta').textContent=`${a.source} · ${fmt(a.chars)} 字 · ${a.segments.length} 段 · 全文已打开，点哪段就从哪段播放`;
   const box=$('segs'); box.innerHTML='';
   a.segments.forEach((seg,i)=>{
     const p=document.createElement('p');p.className='seg';p.textContent=seg.text;
