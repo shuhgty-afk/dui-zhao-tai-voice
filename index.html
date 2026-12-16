@@ -126,7 +126,7 @@ function load(autoplay){
   const seg=M.articles[ai].segments[si];
   gen++; suppressUntil=Date.now()+900;
   audio.pause();
-  if(audio.getAttribute('src')!==seg.audio) audio.src=seg.audio;
+  const src=seg.audio+'?v=qc20261216'; if(audio.getAttribute('src')!==src) audio.src=src;
   try{audio.currentTime=0}catch(e){}
   audio.playbackRate=parseFloat($('rate').value);
   markActive(); store.set();
