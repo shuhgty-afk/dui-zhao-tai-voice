@@ -65,7 +65,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);borde
   </div>
 </div>
 <script>
-let M=null, ai=0, si=0, audio=new Audio(), playing=false, showArchived=false, gen=0, handledGen=-1, suppressUntil=0, retryCount=0, consecFail=0, preloadAudio=new Audio(), finishedAll=false, advancing=false, pendingSeek=0; const failedSegs=new Set(JSON.parse(localStorage.getItem('voice-board-failed')||'[]'));
+let M=null, ai=0, si=0, audio=new Audio(), playing=false, showArchived=false, gen=0, handledGen=-1, suppressUntil=0, retryCount=0, consecFail=0, preloadAudio=new Audio(), finishedAll=false, advancing=false, pendingSeek=0, hasCurrent=false; const failedSegs=new Set(JSON.parse(localStorage.getItem('voice-board-failed')||'[]'));
 const ARCH_KEY='voice-board-archived';
 function archivedSet(){try{return new Set(JSON.parse(localStorage.getItem(ARCH_KEY))||[])}catch(e){return new Set()}}
 function saveArchived(set){localStorage.setItem(ARCH_KEY,JSON.stringify([...set]));syncReadToSource(set)}
@@ -94,10 +94,10 @@ async function init(){
     if(arch.has(savedArt.event_id||savedArt.title)){
       /* 断点指向已听完/已存档文章: 不恢复重播, 定位到下一篇未读 */
       const nxt=nextActiveAfter(saved.ai);
-      if(nxt!==null){ai=nxt;si=0;$('now').textContent=`上次那篇已听完，下一篇：第 ${ai+1} 篇，点播放继续`;markActive();}
+      if(nxt!==null){ai=nxt;si=0;hasCurrent=true;$('now').textContent=`上次那篇已听完，下一篇：第 ${ai+1} 篇，点播放继续`;markActive();}
       else{finishedAll=true;$('now').textContent='已全部听完，没有下一篇了';}
     }else{
-      ai=saved.ai; si=Math.min(saved.si||0,M.articles[ai].segments.length-1);
+      ai=saved.ai; si=Math.min(saved.si||0,M.articles[ai].segments.length-1); hasCurrent=true;
       $('now').textContent=`上次听到：第 ${ai+1} 篇 第 ${si+1} 段，点播放继续`;
       markActive();
     }
@@ -109,7 +109,8 @@ async function init(){
     if(handledGen===gen)return;
     handledGen=gen;step(1,true)});
   audio.addEventListener('timeupdate',()=>{if(Math.floor(audio.currentTime)%3===0)store.set()});
-  audio.addEventListener('playing',()=>{consecFail=0});
+  audio.addEventListener('playing',()=>{consecFail=0;updateProgress()});
+  audio.addEventListener('pause',()=>{updateProgress()});
   audio.addEventListener('error',()=>{if(!audio.getAttribute('src'))return;
     const g=gen, fai=ai, fsi=si, src=audio.getAttribute('src');
     if(retryCount<3){retryCount++;const wait=600*retryCount;$('now').textContent=`第 ${fsi+1} 段加载失败，自动重试 ${retryCount}/3…`;
@@ -131,13 +132,24 @@ function updateProgress(){
   if(!M)return;
   const total=M.articles.length, done=finishedCount(), remain=Math.max(total-done,0);
   const pct=total?Math.round(done/total*1000)/10:0;
-  $('progressText').textContent=`已听完 ${done}/${total} 篇 · ${pct}% · 还剩 ${remain} 篇`;
+  /* 底部进度以当前播放位置 ai/si 为准实时同步(不只读存档断点, 存档写失败/滞后也不脱节);
+     无当前播放时才回退到存档断点/下一篇未读。 */
+  const arch=archivedSet();
+  const curArt=M.articles[ai];
+  const curValid=hasCurrent && curArt && !arch.has(curArt.event_id||curArt.title);
+  const curSegTotal=curValid?curArt.segments.length:0;
+  $('progressText').textContent=`已听完 ${done}/${total} 篇 · ${pct}% · 还剩 ${remain} 篇`+
+    (curValid?` · 当前第${ai+1}篇·第${si+1}/${curSegTotal}段`:'');
   $('progressFill').style.width=pct+'%';
   const btn=$('resumeBtn');
   if(remain===0){btn.disabled=true;btn.textContent='已全部听完';return;}
   btn.disabled=false;
+  if(curValid){
+    btn.textContent=`▶ 回到进度 第${ai+1}篇·第${si+1}段`;
+    return;
+  }
   const saved=store.get();
-  if(saved && M.articles[saved.ai] && !archivedSet().has(M.articles[saved.ai].event_id||M.articles[saved.ai].title)){
+  if(saved && M.articles[saved.ai] && !arch.has(M.articles[saved.ai].event_id||M.articles[saved.ai].title)){
     btn.textContent=`▶ 回到进度 第${saved.ai+1}篇·第${(saved.si||0)+1}段`;
   }else{
     const nxt=allActiveIdx()[0];
@@ -194,10 +206,12 @@ function markActive(){
   });
   const a=M.articles[ai];
   $('now').textContent=`第 ${si+1}/${a.segments.length} 段 · ${a.title}`;
+  /* 高亮段落与底部进度同源同步: 切段/点段/自动跳下一篇都经markActive, 底部立即跟当前ai/si */
+  if(hasCurrent)updateProgress();
   if('mediaSession' in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:a.title,artist:'茉莉 · 对照台听报'});
 }
 function load(autoplay){
-  retryCount=0; finishedAll=false;
+  retryCount=0; finishedAll=false; hasCurrent=true;
   const seg=M.articles[ai].segments[si];
   let nxt=M.articles[ai].segments[si+1];
   if(!nxt){const na=nextActiveAfter(ai); if(na!==null) nxt=M.articles[na].segments[0];}
@@ -250,8 +264,8 @@ function toggle(force){
   const want=force!==undefined?force:audio.paused;
   if(want && audio.ended){ /* 已结束段点播放不重播, 直接前进到下一段/下一篇 */
     if(handledGen!==gen)handledGen=gen; step(1,true); return; }
-  if(want){ audio.play(); playing=true; $('play').textContent='⏸'; }
-  else { audio.pause(); playing=false; $('play').textContent='▶'; store.set(); }
+  if(want){ audio.play(); playing=true; $('play').textContent='⏸'; store.set(); updateProgress(); }
+  else { audio.pause(); playing=false; $('play').textContent='▶'; store.set(); updateProgress(); }
 }
 $('resumeBtn').onclick=()=>resumeProgress();
 $('topBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
