@@ -49,7 +49,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);borde
   </div>
 </div>
 <script>
-let M=null, ai=0, si=0, audio=new Audio(), playing=false, showArchived=false, gen=0, handledGen=-1, suppressUntil=0, retryCount=0, preloadAudio=new Audio(); const failedSegs=new Set();
+let M=null, ai=0, si=0, audio=new Audio(), playing=false, showArchived=false, gen=0, handledGen=-1, suppressUntil=0, retryCount=0, consecFail=0, preloadAudio=new Audio(); const failedSegs=new Set(JSON.parse(localStorage.getItem('voice-board-failed')||'[]'));
 const ARCH_KEY='voice-board-archived';
 function archivedSet(){try{return new Set(JSON.parse(localStorage.getItem(ARCH_KEY))||[])}catch(e){return new Set()}}
 function saveArchived(set){localStorage.setItem(ARCH_KEY,JSON.stringify([...set]));syncReadToSource(set)}
@@ -77,10 +77,16 @@ async function init(){
   }
   audio.addEventListener('ended',()=>{if(Date.now()<suppressUntil)return;if(handledGen===gen)return;if(audio.duration&&audio.currentTime<audio.duration-0.6)return;handledGen=gen;step(1,true)});
   audio.addEventListener('timeupdate',()=>{if(Math.floor(audio.currentTime)%3===0)store.set()});
+  audio.addEventListener('playing',()=>{consecFail=0});
   audio.addEventListener('error',()=>{if(Date.now()<suppressUntil||!audio.getAttribute('src'))return;
-    if(retryCount<3){retryCount++;const wait=600*retryCount;$('now').textContent=`这一段加载失败，自动重试 ${retryCount}/3…`;
-      setTimeout(()=>{const src=audio.getAttribute('src');audio.src='';audio.src=src;audio.play().catch(()=>{})},wait);}
-    else{failedSegs.add(ai+'-'+si);retryCount=0;$('now').textContent='这一段多次加载失败，已标记并自动跳过';step(1,true);}});
+    const g=gen, fai=ai, fsi=si, src=audio.getAttribute('src');
+    if(retryCount<3){retryCount++;const wait=600*retryCount;$('now').textContent=`第 ${fsi+1} 段加载失败，自动重试 ${retryCount}/3…`;
+      setTimeout(()=>{if(g!==gen)return; /*旧请求晚返回不覆盖当前段*/ audio.src='';audio.src=src;audio.play().catch(()=>{})},wait);}
+    else{failedSegs.add(fai+'-'+fsi);localStorage.setItem('voice-board-failed',JSON.stringify([...failedSegs]));
+      retryCount=0;consecFail++;
+      if(consecFail>=5){playing=false;$('play').textContent='▶';
+        $('now').textContent=`连续 ${consecFail} 段加载失败（第 ${fsi+1} 段），已停止自动跳过。检查网络后点该段落重试。`;return;}
+      $('now').textContent=`第 ${fsi+1} 段多次加载失败，已标记并自动跳过（点该段可重试）`;step(1,true);}});
   if('mediaSession' in navigator){
     navigator.mediaSession.setActionHandler('play',()=>toggle(true));
     navigator.mediaSession.setActionHandler('pause',()=>toggle(false));
@@ -128,10 +134,10 @@ function markActive(){
 function load(autoplay){
   retryCount=0;
   const seg=M.articles[ai].segments[si];
-  const nxt=M.articles[ai].segments[si+1]; if(nxt){preloadAudio.src=nxt.audio+'?v=qc20261216';preloadAudio.preload='auto';}
+  const nxt=M.articles[ai].segments[si+1]; if(nxt){preloadAudio.src=nxt.audio+'?v=qc20261217r2';preloadAudio.preload='auto';}
   gen++; suppressUntil=Date.now()+900;
   audio.pause();
-  const src=seg.audio+'?v=qc20261216'; if(audio.getAttribute('src')!==src) audio.src=src;
+  const src=seg.audio+'?v=qc20261217r2'; if(audio.getAttribute('src')!==src) audio.src=src;
   try{audio.currentTime=0}catch(e){}
   audio.playbackRate=parseFloat($('rate').value);
   markActive(); store.set();
