@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>对照台·正文人名复核选择题</title>
+<title>对照台·整段异常复核选择题</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f7f3ec;color:#222;font-size:20px;line-height:1.6}
 .wrap{max-width:760px;margin:0 auto;padding:16px 14px 110px}
@@ -22,8 +22,8 @@ audio{width:100%;margin:8px 0}
 .rules{background:#fff8ec;border:1px solid #e8d9b8;border-radius:12px;padding:12px 16px;font-size:16px}
 .done{text-align:center;padding:40px 10px;font-size:22px}
 </style></head><body><div class="wrap">
-<h1>人工复核 · 只查正文人名</h1>
-<div class="sub">旧题99道已重筛:署名/编辑/运营/参考来源/文末说明人名全部跳过,同音误听系统自动确认,只剩正文人名确实对不上的题。</div>
+<h1>人工复核 · 只问整段异常</h1>
+<div class="sub">旧题99道已按容错规则重筛:单字/一词/短语差异、口音、人名地名数字缩写局部差异默认正确不问;只剩整段明显对不上的题。已答过的题不重复问。</div>
 <div class="sub" id="prog"></div><div class="bar"><i id="barfill"></i></div>
 <div class="tool">
 <button onclick="exportJSON()">导出结果 JSON</button>
@@ -40,8 +40,8 @@ audio{width:100%;margin:8px 0}
 <button class="pri" onclick="move(1)">下一题</button>
 </div>
 <script>
-const QS=[{"qid": 1, "old_qid": 15, "article_id": 42, "title": "不上班，只兼职，那些靠时薪生活的年轻人", "seg": 46, "where": "正文人物介绍", "names": ["Wendy"], "name_sims": {"Wendy": 0.0}, "text": "Wendy 30岁 杭州", "sentence": "Wendy 30岁 杭州", "transcript": "1.30歲航舟", "audio": "audio/042/eee28a56bbe5.mp3", "status": "FAIL", "dur": 1.92, "problem": "正文人名「Wendy」在音频转录中对不上(拼音相似度0.0),无法自动确认是音频读错还是转录误听,请听音频点选。", "options": [{"code": "name_ok", "label": "正文中的这个人名正确，保留当前内容", "action": "保持原样，不修改"}, {"code": "audio_wrong", "label": "正文人名正确，但是音频读错了，需要重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频没有问题，是转录识别错误，只修正转录记录", "action": "只改转录记录，不重新合成"}, {"code": "text_wrong", "label": "正文中的人名本身有误，需要进入正文修正流程", "action": "进入正文修正流程，不擅自改原文"}, {"code": "skip", "label": "不确定，暂时跳过，保留现有数据", "action": "保持原样"}]}, {"qid": 2, "old_qid": 45, "article_id": 4, "title": "江苏无锡人权捍卫者沈爱斌遭行政拘留10天", "seg": 31, "where": "正文", "names": ["沈爱斌"], "name_sims": {"沈爱斌": 0.7}, "text": "2025年10月31日上午11时，沈爱斌又被无锡市公安局梁溪分局以寻衅滋事罪被刑事拘留，并抄家。随即被羁押至无锡市看守所。", "sentence": "2025年10月31日上午11时，沈爱斌又被无锡市公安局梁溪分局以寻衅滋事罪被刑事拘留，并抄家。", "transcript": "25年10月31日上午11時,沈奈B又被無稀釋公安局良息分局以詢性姿勢最被刑事拘留並靠假。隨即被疾壓制無稀釋開手所。", "audio": "audio/004/60662ef186ae.mp3", "status": "RECHECK", "dur": 13.01, "problem": "正文人名「沈爱斌」在音频转录中对不上(拼音相似度0.7),无法自动确认是音频读错还是转录误听,请听音频点选。", "options": [{"code": "name_ok", "label": "正文中的这个人名正确，保留当前内容", "action": "保持原样，不修改"}, {"code": "audio_wrong", "label": "正文人名正确，但是音频读错了，需要重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频没有问题，是转录识别错误，只修正转录记录", "action": "只改转录记录，不重新合成"}, {"code": "text_wrong", "label": "正文中的人名本身有误，需要进入正文修正流程", "action": "进入正文修正流程，不擅自改原文"}, {"code": "skip", "label": "不确定，暂时跳过，保留现有数据", "action": "保持原样"}]}, {"qid": 3, "old_qid": 84, "article_id": 76, "title": "财新｜兰州四狱警因故意伤害获刑 13年前殴打致死服刑者", "seg": 23, "where": "正文庭审", "names": ["卢兴亮"], "name_sims": {"卢兴亮": 0.75}, "text": "11月6日，景泰县法院重审开庭。马志强在庭审中自辩称，其只是为了履行职务，没有达到故意伤害的程度，原审认定其犯虐待被监管人罪适当；卢兴亮辩称，自己主观上是为了工作，没有长时间殴打马龙，且只殴打臀部，系从犯；葛小军辩称，因碍于情面，其只是象征性的殴打，并未长时间殴打；", "sentence": "卢兴亮辩称，自己主观上是为了工作，没有长时间殴打马龙，且只殴打臀部，系从犯；", "transcript": "11月6日,警態縣法院重省開庭。而至強在停審中自變稱,其指示為了旅行職務沒有達到故意傷害的程度,原始認定其犯虐大被監管人罪事當如心量變成,自己主觀上是為了工作沒有場視劍歐達馬龍,且指歐達臀部系從犯隔小軍變稱,以愛於情面,其指示向真心的歐達,並為場視劍歐達。", "audio": "audio/076/081b9a7919bc.mp3", "status": "RECHECK", "dur": 23.07, "problem": "正文人名「卢兴亮」在音频转录中对不上(拼音相似度0.75),无法自动确认是音频读错还是转录误听,请听音频点选。", "options": [{"code": "name_ok", "label": "正文中的这个人名正确，保留当前内容", "action": "保持原样，不修改"}, {"code": "audio_wrong", "label": "正文人名正确，但是音频读错了，需要重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频没有问题，是转录识别错误，只修正转录记录", "action": "只改转录记录，不重新合成"}, {"code": "text_wrong", "label": "正文中的人名本身有误，需要进入正文修正流程", "action": "进入正文修正流程，不擅自改原文"}, {"code": "skip", "label": "不确定，暂时跳过，保留现有数据", "action": "保持原样"}]}, {"qid": 4, "old_qid": 97, "article_id": 98, "title": "【真理部指令】乐视审查指令718条（2017.3.2—2020.3.10）（更新）", "seg": 22, "where": "正文", "names": ["范冰冰"], "name_sims": {"范冰冰": 0.67}, "text": "六、名人舆情（如范冰冰税案）与公共事件（高校#MeToo）同时盯防", "sentence": "六、名人舆情（如范冰冰税案）与公共事件（高校#MeToo）同时盯防", "transcript": "六名人與情與如飯丁碧帥案,與公共事件也高下Eddo同時釘訪。", "audio": "audio/098/c868e378976a.mp3", "status": "RECHECK", "dur": 6.82, "problem": "正文人名「范冰冰」在音频转录中对不上(拼音相似度0.67),无法自动确认是音频读错还是转录误听,请听音频点选。", "options": [{"code": "name_ok", "label": "正文中的这个人名正确，保留当前内容", "action": "保持原样，不修改"}, {"code": "audio_wrong", "label": "正文人名正确，但是音频读错了，需要重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频没有问题，是转录识别错误，只修正转录记录", "action": "只改转录记录，不重新合成"}, {"code": "text_wrong", "label": "正文中的人名本身有误，需要进入正文修正流程", "action": "进入正文修正流程，不擅自改原文"}, {"code": "skip", "label": "不确定，暂时跳过，保留现有数据", "action": "保持原样"}]}];
-const KEY='voice-recheck-names-v1';
+const QS=[{"qid": 10, "old_qid": 10, "article_id": 38, "title": "一金矿发生事故致四人死亡，有遇难者家属称被告知属盗采，组织者已被拘 当地派出所：刑警队已立案处理", "seg": 2, "where": "整段异常", "names": ["整段异常"], "name_sims": {}, "text": "相关议题：", "sentence": "相关议题：", "transcript": "蒜貴一皮", "audio": "audio/038/536b168f86a8.mp3", "status": "FAIL", "dur": 2.25, "problem": "整段转录「蒜貴一皮」与正文「相关议题」完全对不上,疑整段乱码。请听整段音频,按段落级对应判断,不用逐字对。", "options": [{"code": "seg_ok", "label": "整段正确，保留", "action": "保持原样，不修改"}, {"code": "seg_mismatch", "label": "整段不对应，重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频正确，转录错误", "action": "只改转录记录，不重新合成"}, {"code": "seg_missing_dup", "label": "整段缺失/重复，需要修复", "action": "进入修复流程，修改前备份"}, {"code": "skip", "label": "不确定，跳过", "action": "保持原样"}]}, {"qid": 12, "old_qid": 12, "article_id": 40, "title": "“不考虑单休”，这届年轻人对单休岗位说不！", "seg": 17, "where": "整段异常", "names": ["整段异常"], "name_sims": {}, "text": "账本", "sentence": "账本", "transcript": "這樣的人", "audio": "audio/040/fcaba660583a.mp3", "status": "FAIL", "dur": 1.12, "problem": "整段转录「這樣的人」与正文「账本」完全对不上,疑串段/错位。请听整段音频,按段落级对应判断,不用逐字对。", "options": [{"code": "seg_ok", "label": "整段正确，保留", "action": "保持原样，不修改"}, {"code": "seg_mismatch", "label": "整段不对应，重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频正确，转录错误", "action": "只改转录记录，不重新合成"}, {"code": "seg_missing_dup", "label": "整段缺失/重复，需要修复", "action": "进入修复流程，修改前备份"}, {"code": "skip", "label": "不确定，跳过", "action": "保持原样"}]}, {"qid": 17, "old_qid": 17, "article_id": 42, "title": "不上班，只兼职，那些靠时薪生活的年轻人", "seg": 9, "where": "整段异常", "names": ["整段异常"], "name_sims": {}, "text": "运营 | 歪歪", "sentence": "运营 | 歪歪", "transcript": "一雙", "audio": "audio/042/afa730af27dd.mp3", "status": "FAIL", "dur": 0.96, "problem": "整段转录「一雙」与正文「运营 | 歪歪」完全对不上,疑整段缺失/乱码。请听整段音频,按段落级对应判断,不用逐字对。", "options": [{"code": "seg_ok", "label": "整段正确，保留", "action": "保持原样，不修改"}, {"code": "seg_mismatch", "label": "整段不对应，重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频正确，转录错误", "action": "只改转录记录，不重新合成"}, {"code": "seg_missing_dup", "label": "整段缺失/重复，需要修复", "action": "进入修复流程，修改前备份"}, {"code": "skip", "label": "不确定，跳过", "action": "保持原样"}]}, {"qid": 20, "old_qid": 20, "article_id": 42, "title": "不上班，只兼职，那些靠时薪生活的年轻人", "seg": 95, "where": "整段异常", "names": ["整段异常"], "name_sims": {}, "text": "（文中人物为化名）", "sentence": "（文中人物为化名）", "transcript": " think", "audio": "audio/042/93cac37ceadf.mp3", "status": "FAIL", "dur": 1.12, "problem": "整段转录只有英文「think」,与正文「（文中人物为化名）」完全对不上,疑整段缺失/乱码。请听整段音频,按段落级对应判断,不用逐字对。", "options": [{"code": "seg_ok", "label": "整段正确，保留", "action": "保持原样，不修改"}, {"code": "seg_mismatch", "label": "整段不对应，重新合成", "action": "确认后才对该段重新合成，修改前备份"}, {"code": "transcript_wrong", "label": "音频正确，转录错误", "action": "只改转录记录，不重新合成"}, {"code": "seg_missing_dup", "label": "整段缺失/重复，需要修复", "action": "进入修复流程，修改前备份"}, {"code": "skip", "label": "不确定，跳过", "action": "保持原样"}]}];
+const KEY='voice-recheck-v1';
 let st=JSON.parse(localStorage.getItem(KEY)||'{"answers":{},"idx":0,"skipped":{}}');
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
 function queue(){return QS.filter(q=>!st.answers[q.qid])}
@@ -55,10 +55,10 @@ function render(){
  if(st.idx>=q.length)st.idx=q.length-1; if(st.idx<0)st.idx=0;
  const cur=q[st.idx];
  main.innerHTML=`<div class="card">
- <span class="tag">正文人名:${esc(cur.names.join('、'))}</span>
+ <span class="tag">整段异常</span>
  <span class="sub">第 ${cur.qid}/${QS.length} 题 · 未答 ${st.idx+1}/${q.length}${st.skipped[cur.qid]?' · 已跳过':''}</span>
  <div class="title">${esc(cur.title)}</div>
- <div class="sub">文章 ${cur.article_id} · 正文第 ${cur.seg} 段(${esc(cur.where)}) · 音频 ${cur.dur} 秒</div>
+ <div class="sub">文章 ${cur.article_id} · 第 ${cur.seg} 段 · 音频 ${cur.dur} 秒</div>
  <div class="lab">正文原句</div><div class="txt sent">${esc(cur.sentence)}</div>
  <div class="lab">正文整段</div><div class="txt">${esc(cur.text)}</div>
  <div class="lab">音频转录(Whisper)</div><div class="txt tr">${esc(cur.transcript)}</div>
@@ -80,7 +80,7 @@ function skip(){const q=queue()[st.idx];if(q)st.skipped[q.qid]=1;st.idx++;save()
 function result(){return {exported_at:new Date().toISOString(),total:QS.length,answered:Object.keys(st.answers).length,answers:Object.values(st.answers).sort((a,b)=>a.qid-b.qid)}}
 function exportJSON(){
  const blob=new Blob([JSON.stringify(result(),null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='recheck-names-answers.json';a.click();
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='recheck-answers.json';a.click();
 }
 async function copyJSON(){await navigator.clipboard.writeText(JSON.stringify(result(),null,2));alert('已复制,粘贴发回即可')}
 render();
