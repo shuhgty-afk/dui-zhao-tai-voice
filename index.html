@@ -15,20 +15,20 @@ h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:
 .article.active{border-color:var(--accent)}
 .article h2{font-size:var(--list-size,19px);line-height:1.45;margin:0 0 6px;font-weight:600}
 .meta{color:var(--muted);font-size:12.5px}
-#reader{display:none;padding:14px 16px 200px;max-width:760px;margin:0 auto}
+#reader{display:none;padding:14px 16px 210px;max-width:760px;margin:0 auto;scroll-margin-top:76px}
 #reader h2{font-size:20px;line-height:1.5}
 .seg{font-size:var(--seg-size,20px);line-height:1.85;padding:5px 8px;border-radius:8px;cursor:pointer}
 .seg.now{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .seg.done{color:var(--muted)}
-/* 全局底部: 所有视图固定底部常驻, 不随滚动消失 */
-#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:50}
+/* 全局底部: 所有视图固定底部常驻, 打开即见, 不被遮挡/不随滚动消失 */
+#bar{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0;right:0;bottom:0;width:100%;min-height:118px;background:var(--card);border-top:2px solid var(--accent);box-shadow:0 -4px 18px rgba(0,0,0,.18);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:9999;transform:none!important}
 #progressText{font-size:13px;font-weight:600;white-space:nowrap;text-align:center;margin-bottom:5px}
 #progressTrack{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:6px}
 #progressFill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
 #now{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;margin-bottom:7px}
 /* 所有按钮汇集一行: 不换行, 手机宽度排得下 */
-.controls{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:nowrap}
-.controls button{flex:0 1 auto;min-width:0;white-space:nowrap;padding:10px 10px;font-size:14px}
+.controls{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(52px,.65fr) 52px minmax(62px,.75fr);align-items:center;gap:6px}
+.controls button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px 6px;font-size:14px}
 button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:10px 14px;font-size:15px;cursor:pointer}
 #resumeBtn{flex:1 1 auto;background:var(--accent);color:#fff;border-color:var(--accent);font-size:clamp(13px,4vw,16px);font-weight:700;padding:11px 6px}
 #resumeBtn:disabled{opacity:.55}
@@ -55,7 +55,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);borde
     <button id="resumeBtn" title="回到当前播放进度继续播放">▶ 回到进度</button>
     <button id="doneBtn" title="标记当前篇已看完，跳下一篇未读自动播放">已看</button>
     <button id="play">▶</button>
-    <button id="topBtn" title="回到页面顶部" aria-label="回到页面顶部">↑TOP</button>
+    <button id="topBtn" title="置顶当前文章全文" aria-label="置顶当前文章全文">全文↑</button>
   </div>
 </div>
 <script>
@@ -219,8 +219,7 @@ function load(autoplay){
   markActive(); store.set();
   if(autoplay){const g=gen;audio.play().then(()=>{if(g!==gen)return;playing=true;$('play').textContent='⏸'}).catch(()=>{if(g!==gen)return;playing=false;$('play').textContent='▶'});}
 }
-function openArticle(i,s,autoplay){
-  ai=i; si=s||0;
+function renderReader(){
   const a=M.articles[ai];
   $('list').style.display='none'; $('reader').style.display='block'; $('disclaimer').style.display='none'; $('back').style.display='inline-block';
   $('rtitle').textContent=a.title; $('rmeta').textContent=`${a.source} · ${fmt(a.chars)} 字 · ${a.segments.length} 段 · 全文已打开，点哪段就从哪段播放`;
@@ -230,7 +229,18 @@ function openArticle(i,s,autoplay){
     p.onclick=()=>{si=i;load(true)};
     box.appendChild(p);
   });
+}
+function openArticle(i,s,autoplay){
+  ai=i; si=s||0;
+  renderReader();
   window.scrollTo(0,0); load(autoplay);
+}
+/* TOP键=置顶全文: 打开当前文章全文并滚到全文顶部, 不打断正在播放的段落;
+   全文区在上、播放器全局底部常驻, 两者不遮挡(阅读区底部留白210px) */
+function showFullTextTop(){
+  if(!M){window.scrollTo({top:0,behavior:'smooth'});return;}
+  if($('reader').style.display!=='block'){renderReader();markActive();}
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 function step(d,autoplay){
   if(advancing)return; advancing=true;
@@ -260,7 +270,7 @@ function toggle(force){
   else { audio.pause(); playing=false; $('play').textContent='▶'; store.set(); updateProgress(); }
 }
 $('resumeBtn').onclick=()=>resumeProgress();
-$('topBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+$('topBtn').onclick=()=>showFullTextTop();
 $('play').onclick=()=>toggle();
 $('doneBtn').onclick=()=>{if(!M)return;const a=M.articles[ai];const set=archivedSet();set.add(a.event_id||a.title);saveArchived(set);
   const next=nextActiveAfter(ai);
