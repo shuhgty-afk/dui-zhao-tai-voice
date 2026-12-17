@@ -57,9 +57,8 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);borde
   <div id="now">未播放</div>
   <div class="controls">
     <button id="prevA" title="上一篇">⏮</button>
-    <button id="prev" title="上一段">⏪</button>
+    <button id="doneBtn" title="标记当前篇已看完，跳下一篇未读自动播放" style="font-weight:700">已看</button>
     <button id="play">▶</button>
-    <button id="next" title="下一段">⏩</button>
     <button id="nextA" title="下一篇">⏭</button>
     <select id="rate"><option>0.8</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>
   </div>
@@ -270,8 +269,13 @@ function toggle(force){
 $('resumeBtn').onclick=()=>resumeProgress();
 $('topBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('play').onclick=()=>toggle();
-$('next').onclick=()=>step(1,playing||!audio.paused);
-$('prev').onclick=()=>step(-1,playing||!audio.paused);
+$('doneBtn').onclick=()=>{if(!M)return;const a=M.articles[ai];const set=archivedSet();set.add(a.event_id||a.title);saveArchived(set);
+  const next=nextActiveAfter(ai);
+  if(next!==null)openArticle(next,0,true);
+  else{finishedAll=true;playing=false;$('play').textContent='▶';audio.pause();
+    localStorage.removeItem('voice-board-pos');
+    $('reader').style.display='none';$('list').style.display='block';$('disclaimer').style.display='block';renderList();updateProgress();
+    $('now').textContent='已全部听完，没有下一篇了';}};
 $('nextA').onclick=()=>{const n=nextActiveAfter(ai);if(n!==null)openArticle(n,0,true);else $('now').textContent='没有下一篇了'};
 $('prevA').onclick=()=>{const p=prevActiveBefore(ai);if(p!==null)openArticle(p,0,true)};
 $('doneBottom').onclick=()=>{const a=M.articles[ai];const set=archivedSet();set.add(a.event_id||a.title);saveArchived(set);
