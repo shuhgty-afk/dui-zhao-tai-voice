@@ -37,6 +37,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);borde
 #progressText{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
 #progressTrack{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
 #progressFill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
+#topBtn{flex:0 0 auto;font-size:15px;font-weight:700;padding:11px 14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -51,6 +52,7 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--text);borde
       <div id="progressText">已听完 0 篇</div>
       <div id="progressTrack"><div id="progressFill"></div></div>
     </div>
+    <button id="topBtn" title="回到页面顶部" aria-label="回到页面顶部">↑ TOP</button>
   </div>
   <div id="now">未播放</div>
   <div class="controls">
@@ -252,6 +254,7 @@ function toggle(force){
   else { audio.pause(); playing=false; $('play').textContent='▶'; store.set(); }
 }
 $('resumeBtn').onclick=()=>resumeProgress();
+$('topBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('play').onclick=()=>toggle();
 $('next').onclick=()=>step(1,playing||!audio.paused);
 $('prev').onclick=()=>step(-1,playing||!audio.paused);
